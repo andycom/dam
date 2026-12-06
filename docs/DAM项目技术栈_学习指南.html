@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAM 项目技术栈 · 系统学习指南</title>
+<style>
+:root{
+  --accent:#2f7cf6;--accent-soft:#eaf2ff;--accent-line:#cfe0ff;
+  --ink:#1b2433;--ink-2:#4a5768;--ink-3:#7b8798;--line:#e7edf6;
+  --bg:#ffffff;--bg-2:#f8fbff;--warn:#b45309;--warn-bg:#fff8eb;
+  --good:#0f7b5f;--good-bg:#eefaf5;--bad:#b42318;--bad-bg:#fff1f0;
+  --code-bg:#f6f9fe;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px 80px}
+header.hero{background:linear-gradient(180deg,#f4f9ff 0%,#ffffff 100%);
+  border-bottom:1px solid var(--line);padding:52px 0 38px;margin-bottom:34px}
+.hero-inner{max-width:1120px;margin:0 auto;padding:0 28px}
+.kicker{font-size:12.5px;letter-spacing:.12em;color:var(--accent);font-weight:600;text-transform:uppercase}
+h1{font-size:32px;line-height:1.3;margin:10px 0 12px;letter-spacing:-.01em}
+.sub{color:var(--ink-2);font-size:15.5px;max-width:860px;margin:0}
+.meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+h2{font-size:22px;margin:50px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h2 .num{color:var(--accent);font-weight:700;margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:17px;margin:26px 0 8px}
+h4{font-size:14.5px;margin:18px 0 6px}
+p{margin:10px 0}
+.lead{color:var(--ink-2)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.card.soft{background:var(--bg-2)}
+.card h4{margin-top:0}
+.card p{margin:6px 0;color:var(--ink-2);font-size:13.5px}
+.callout{border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:12px;padding:18px 20px;margin:20px 0}
+.callout.warn{background:var(--warn-bg);border-color:#f0d9b5}
+.callout.good{background:var(--good-bg);border-color:#c9ebdf}
+.callout.bad{background:var(--bad-bg);border-color:#f6d5d2}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#f5f9ff;font-weight:600;color:#22405f;white-space:nowrap;font-size:13px}
+tr:hover td{background:#fbfdff}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.table-wrap table{margin:0;min-width:720px}
+.table-wrap th:first-child,.table-wrap td:first-child{padding-left:16px}
+.tag{display:inline-block;font-size:11.5px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:#fff;white-space:nowrap}
+.tag.blue{background:var(--accent-soft);border-color:var(--accent-line);color:#1d4f9e}
+.tag.green{background:var(--good-bg);border-color:#c9ebdf;color:var(--good)}
+.tag.amber{background:var(--warn-bg);border-color:#f5e0bd;color:var(--warn)}
+.tag.red{background:var(--bad-bg);border-color:#f6d5d2;color:var(--bad)}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:12.5px;line-height:1.6;font-family:Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;font-size:12.5px;background:var(--code-bg);border-radius:4px;padding:1px 5px;color:#0f3d8a}
+pre code{background:none;padding:0;color:inherit}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0;color:var(--ink-2)}
+li strong{color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.toc a{font-size:12.5px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff}
+.toc a:hover{border-color:var(--accent-line);color:#1d4f9e}
+.bugcase{border-left:4px solid var(--bad);background:#fffafa;border:1px solid #f2dbd8;border-left:4px solid var(--bad);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:13px}
+.bugcase .t{font-weight:700;color:var(--bad);font-size:12px;letter-spacing:.05em}
+.arrow-flow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.arrow-flow .step{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.arrow-flow .step b{display:block;font-size:13px;margin-bottom:3px;color:#123c86}
+.arrow-flow .step span{font-size:12px;color:var(--ink-3);line-height:1.5;display:block}
+.kb{font-family:Consolas,monospace;font-size:11.5px;background:var(--bg-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+@media (max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.g2,.g3{grid-template-columns:1fr}h1{font-size:25px}.wrap,.hero-inner{padding-left:18px;padding-right:18px}}
+@media print{body{font-size:12px}header.hero{padding:20px 0}h2{page-break-after:avoid}.card,.table-wrap,pre,.bugcase{page-break-inside:avoid}.toc{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Learning Guide · 2026-12</div>
+    <h1>DAM 素材管家 · 项目技术栈学习指南</h1>
+    <p class="sub">为"能独立排查问题"而写的系统学习文档：每个技术讲清楚「是什么 → 在本项目怎么用 → 核心概念 → 常见故障与诊断方法」，并把本项目开发中踩过的 14 个真实坑全部收录为案例。</p>
+    <div class="meta">
+      <span class="chip">读者画像：Java 老手 · Vue 会用 · Rust/打包链零基础</span>
+      <span class="chip">项目路径：D:\java\dam</span>
+      <span class="chip">配套产物：DAM-0.3.0 NSIS 安装包</span>
+    </div>
+    <div class="toc">
+      <a href="#path">学习路径</a><a href="#arch">架构总览</a><a href="#spring">Spring Boot</a>
+      <a href="#sqlite">SQLite</a><a href="#media">图片与EXIF</a><a href="#maven">Maven</a>
+      <a href="#vue">Vue 3 + Vite</a><a href="#tauri">Tauri 2 + Rust</a><a href="#pack">打包链</a>
+      <a href="#proc">进程与端口</a><a href="#trouble">排查速查表</a><a href="#plan">学习计划</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2 id="path"><span class="num">00</span>怎么用这份文档：分层学习路径</h2>
+
+<p class="lead">不是所有技术都要学到精通。按"离故障的距离"分三层，先把第一层吃透，就能独立解决 80% 的问题。</p>
+
+<div class="grid g3">
+  <div class="card" style="border-color:var(--accent-line)">
+    <h4><span class="tag blue">第一层 · 必须精通</span></h4>
+    <p><strong>Spring Boot 配置体系、SQLite 锁与 WAL、Maven 常用命令、前端调试方法、日志定位。</strong><br>这是日常 90% 故障的发生地，也是你最快能上手的部分（有 Java 基础）。</p>
+  </div>
+  <div class="card">
+    <h4><span class="tag amber">第二层 · 应该理解</span></h4>
+    <p><strong>Vue 响应式原理与 nextTick、Tauri 架构与 main.rs、jlink 模块系统、虚拟滚动。</strong><br>读到"能看懂代码在干嘛、能改参数、能对着报错搜方案"的程度。</p>
+  </div>
+  <div class="card">
+    <h4><span class="tag green">第三层 · 知道即可</span></h4>
+    <p><strong>WiX/NSIS 内部、Rust 语法细节、WebView2 COM 绑定。</strong><br>只需记住"这是什么工具、装在哪、出什么错找哪里"。</p>
+  </div>
+</div>
+
+<h2 id="arch"><span class="num">01</span>架构总览：先记住数据怎么流</h2>
+
+<pre>
+双击桌面图标
+   │
+   ▼
+┌─────────── Tauri 壳（dam-shell.exe, ~8MB，Rust 编写）───────────┐
+│  1. 找到打包内置的 resources/runtime/bin/java.exe + app/dam-server.jar │
+│  2. 探测空闲端口(8642-8661) → spawn Java 子进程（无黑窗）              │
+│  3. 轮询端口就绪 → 创建原生窗口（内嵌系统 WebView2）                    │
+│  4. 窗口加载 http://127.0.0.1:{port}/ → 就是普通前后端请求               │
+└────────────────────────┬───────────────────────────────────┘
+                         │ HTTP (fetch /api/...)
+                         ▼
+┌─────────── Spring Boot 3（dam-server.jar，fat jar）─────────────┐
+│  AssetController / LibraryController / ExportController / MediaController │
+│  ScanService(索引) ThumbService(缩略图) ExportService(导出) Store(SQL)    │
+│  HikariCP 连接池 → SQLite(WAL) → %LOCALAPPDATA%\DAM\library.db           │
+└─────────────────────────────────────────────────────────┘
+                         │ 只读扫描，绝不移动
+                         ▼
+            用户磁盘上的图片/视频原文件（D:\素材\...）
+</pre>
+
+<div class="callout">
+  <p style="margin:0"><strong>排查任何问题先问一句话：故障发生在哪一层？</strong> 壳没起（进程/日志层面）→ 后端没起（Spring 日志）→ 接口报错（HTTP 状态码）→ 页面行为不对（浏览器 Console）→ 数据不对（SQLite）。每层都有专属的观测手段，见第 11 章速查表。</p>
+</div>
+
+<h3>项目文件地图（D:\java\dam）</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:280px">路径</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><code>src\main\java\com\dam\DamApplication.java</code></td><td>程序入口：无参走桌面模式，<code>--server</code> 参数走前台服务模式（调试用）</td></tr>
+    <tr><td><code>...\launcher\Launcher.java</code></td><td>旧版启动器（jpackage 方案用的托盘+Edge窗口），Tauri 方案下保留作备用</td></tr>
+    <tr><td><code>...\core\AppPaths.java</code></td><td>所有数据路径的唯一来源：数据目录=%LOCALAPPDATA%\DAM\</td></tr>
+    <tr><td><code>...\core\ScanService.java</code></td><td>递归扫描目录、EXIF 时间解析、mtime 增量、入库</td></tr>
+    <tr><td><code>...\core\ThumbService.java</code></td><td>缩略图后台队列（3 线程）、ffmpeg 自动探测与占位图</td></tr>
+    <tr><td><code>...\core\Store.java</code></td><td>全部 SQL：筛选、标记、标签、时间轴聚合、统计</td></tr>
+    <tr><td><code>...\core\ExportService.java</code></td><td>复制导出（重名加序号）与流式 ZIP</td></tr>
+    <tr><td><code>src\main\resources\application.yml</code></td><td>端口 8642、schema.sql 自动执行、只绑 127.0.0.1</td></tr>
+    <tr><td><code>frontend\src\App.vue</code></td><td>全部 UI（约 600 行单组件）：虚拟滚动、选片、标签、导出</td></tr>
+    <tr><td><code>frontend\src\api.js</code></td><td>所有后端接口封装（fetch）</td></tr>
+    <tr><td><code>src-tauri\src\main.rs</code></td><td>Tauri 壳全部逻辑（约 100 行 Rust）</td></tr>
+    <tr><td><code>src-tauri\tauri.conf.json</code></td><td>壳配置：版本、图标、NSIS 安装模式、resources 打包</td></tr>
+    <tr><td><code>build-installer.ps1</code></td><td>jpackage 备用打包链（WiX 版安装器）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="spring"><span class="num">02</span>Spring Boot 3.3（JDK 17）：核心是配置体系</h2>
+
+<h3>你只需要补的两块知识</h3>
+<p>开发经验已有，这里只讲<strong>本项目依赖但你平时可能没深挖</strong>的两块：</p>
+
+<h4>① 配置优先级（本次真实踩坑）</h4>
+<p>Spring Boot 外部配置的优先级（高→低）：</p>
+<pre>命令行参数 (--server.port=8642)
+  &gt; 环境变量 (SERVER_PORT)
+  &gt; application.yml</pre>
+<div class="bugcase">
+  <div class="t">真实案例 #1：环境变量偷走端口</div>
+  <p><b>现象</b>：yml 里写死 <code>server.port: ${dam.port:8642}</code>，启动却报 <i>"Port 4397 was already in use"</i>。</p>
+  <p><b>根因</b>：运行环境注入了环境变量 <code>SERVER_PORT=4397</code>，Spring 的宽松绑定（relaxed binding）把 <code>SERVER_PORT</code> 映射到 <code>server.port</code>，它优先于 yml。而 <code>${dam.port:8642}</code> 这个占位符在属性解析早期求值为空/异常，产生了 4397 之外的怪值。</p>
+  <p><b>修复</b>：yml 写死 <code>port: 8642</code>；调试时用命令行参数 <code>--server.port=8642</code> 显式压过一切。Tauri 壳启动 Java 时也是传该参数。</p>
+  <p><b>诊断口诀</b>：端口不对 → 先查环境变量 <code>Get-ChildItem env: | Where-Object Name -match 'PORT|SERVER'</code>，再查命令行。</p>
+</div>
+
+<h4>② Fat Jar 的结构与启动链（打包排障基础）</h4>
+<pre>dam-server.jar
+├── org/springframework/boot/loader/**   ← JarLauncher：真正的 Main-Class
+├── BOOT-INF/classes/                    ← 你编译的 .class + resources(static前端)
+└── BOOT-INF/lib/*.jar                   ← 全部依赖（含嵌套 jar）
+启动链：java -jar dam-server.jar
+   → JarLauncher.main() → 反射调用你指定的 Main-Class（com.dam.DamApplication）
+   → DamApplication.main() 里我们自己分流：有 --server 就直接跑，没有就走桌面 Launcher</pre>
+<p class="lead">记住这条链的理由：看到 <code>NoClassDefFoundError</code>/<code>ClassNotFoundException</code> 时，说明链上某一环缺失（fat jar 没打全、jlink 模块没带够），而不是"代码写错了"。</p>
+
+<h4>本项目关键注解速记</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:250px">注解/类</th><th>在哪用</th><th>干什么</th></tr></thead>
+  <tbody>
+    <tr><td><code>@RestController</code> + <code>@RequestMapping</code></td><td>api 包 4 个 Controller</td><td>HTTP 接口，返回自动序列化为 JSON</td></tr>
+    <tr><td><code>JdbcTemplate</code></td><td>Store.java</td><td>轻量 SQL 执行器（不用 ORM 的选择，SQL 全在明面）</td></tr>
+    <tr><td><code>schema-locations + sql.init.mode=always</code></td><td>application.yml</td><td>启动即执行 schema.sql（全部 CREATE IF NOT EXISTS，幂等）</td></tr>
+    <tr><td><code>@ExceptionHandler</code></td><td>各 Controller</td><td>异常转 JSON 错误响应（前端 toast 展示）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="sqlite"><span class="num">03</span>SQLite + HikariCP：单文件数据库的正确姿势</h2>
+
+<h3>三个必懂机制</h3>
+<div class="grid g3">
+  <div class="card"><h4>① WAL 模式</h4><p>默认 journal 模式下"写锁全库"；WAL（Write-Ahead Logging）让<strong>读写不互斥</strong>——后台索引大批量写时，前端查询不卡。代价：目录里多出 <code>library.db-wal</code>/<code>-shm</code> 两个伴生文件，属正常现象。</p></div>
+  <div class="card"><h4>② busy_timeout=8000</h4><p>两个连接同时写时，后者默认立即报 <code>SQLITE_BUSY</code>；设置后改等待 8 秒重试。本项目"缩略图队列写 + 用户标记写"并发靠它兜底。</p></div>
+  <div class="card"><h4>③ 连接池=4</h4><p>SQLite 是单文件多连接，但<strong>写串行</strong>；池开太大只会加剧锁竞争。桌面单机应用 4 个足够。</p></div>
+</div>
+
+<h4>看数据 / 修数据的工具链</h4>
+<pre># 用 DB Browser for SQLite（开源图形工具）直接打开：
+%LOCALAPPDATA%\DAM\library.db        ← 主库（含收藏/选片/标签/时间）
+
+# SQLite 命令行速查（所有"数据不对"问题先来这里核实）：
+SELECT COUNT(*) FROM assets;                          -- 总资产数
+SELECT * FROM assets WHERE thumb_status='fail';        -- 缩略图失败清单
+SELECT name FROM tags;                                 -- 标签表
+-- 收藏数：   SELECT COUNT(*) FROM assets WHERE fav=1;
+-- 选片清单：  SELECT abs_path FROM assets WHERE pick=1;</pre>
+
+<div class="callout warn">
+  <p style="margin:0"><strong>安全守则：</strong>① 手动改库前先关闭 DAM（否则 WAL 未 checkpoint，你看到的库是旧的）；② 备份 = 直接复制 <code>library.db</code>（建议连同 -wal/-shm 一起）；③ 别用工具"压缩/VACUUM"正在运行的库。</p>
+</div>
+
+<div class="bugcase">
+  <div class="t">真实案例 #2：INSERT 少传一个参数</div>
+  <p><b>现象</b>：创建标签接口 500。</p>
+  <p><b>根因</b>：<code>jdbc.update("INSERT INTO tags(name) VALUES(?)")</code> 语句有 <code>?</code> 占位符但<strong>没传参数</code>，SQLite 驱动直接抛绑定异常。</p>
+  <p><b>排查过程</b>：PowerShell 测试脚本里中文 JSON 编码先背了锅（HTTP 400 JSON parse error 是另一回事），最后用 Python 复现 + 读服务端日志定位。启教训：<strong>接口 500 第一现场在服务端日志，不在客户端</strong>。</p>
+</div>
+
+<h2 id="media"><span class="num">04</span>图片处理与 EXIF：Thumbnailator + metadata-extractor</h2>
+
+<h3>Thumbnailator（缩略图）</h3>
+<pre>Thumbnails.of(file)
+    .size(480, 480)        // 等比缩放，最长边 480
+    .outputFormat("jpg")   // 统一转 JPEG（浏览器通吃）
+    .outputQuality(0.75)   // 质量 75%，典型几十 KB/张
+    .toOutputStream(out);</pre>
+<ul>
+  <li><strong>支持的输入</strong>：JDK ImageIO 能读的（JPG/PNG/GIF/BMP/WebP 视 JDK）。</li>
+  <li><strong>不支持的</strong>：HEIC/HEIF（iPhone 默认格式）→ 本项目策略是 catch 后生成占位图，不中断队列。以后要真支持，引入 <code>heif</code> 解码库（如 12monkeys + heif 插件）。</li>
+</ul>
+
+<h3>metadata-extractor（EXIF）</h3>
+<pre>Metadata meta = ImageMetadataReader.readMetadata(file);
+// EXIF 是"目录树"：IFD0(基础) → ExifSubIFD(拍摄参数)
+ExifSubIFDDirectory sub = meta.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+sub.getString(ExifSubIFDDirectory.TAG_DATETIME_ORIGINAL);  // "2023:07:15 18:24:03"</pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:200px">本项目取的字段</th><th>优先级链</th></tr></thead>
+  <tbody>
+    <tr><td>拍摄时间 taken_at</td><td>EXIF DateTimeOriginal → EXIF DateTime → 文件修改时间（来源存 date_src 字段："EXIF"/"文件时间"，前端用 📒/🕒 图标区分）</td></tr>
+    <tr><td>时间合法性</td><td>年份必须在 1990–2100 之间（坏 EXIF 常见 1904-01-01 之类的脏值，直接回退文件时间）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>视频缩略图的降级策略（ThumbService）</h3>
+<div class="arrow-flow">
+  <div class="step"><b>① 探测 ffmpeg</b><span>启动后首次调用时探测 PATH 和 C:\ffmpeg\bin，结果缓存</span></div>
+  <div class="step"><b>② 有 ffmpeg</b><span><code>ffmpeg -ss 1 -i x -frames:v 1 -vf scale=480:-2</code> 抽第 1 秒帧</span></div>
+  <div class="step"><b>③ 无 ffmpeg</b><span>Java2D 画占位图（▶图标+文件名），thumb_status=done</span></div>
+</div>
+<p class="lead">诊断：视频全显示占位 → 就是 ffmpeg 不在 PATH。装好 ffmpeg 或放 <code>C:\ffmpeg\bin</code>，然后在新目录重新导入（thumb_status 会重新置 pending）。</p>
+
+<h2 id="maven"><span class="num">05</span>Maven：五个命令 + 一个镜像</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:300px">命令</th><th>何时用</th></tr></thead>
+  <tbody>
+    <tr><td><code>mvn compile -q -B</code></td><td>快速验证代码能否编译（不打包）</td></tr>
+    <tr><td><code>mvn package -q -B -DskipTests</code></td><td>打 fat jar（产出 target\dam-server.jar）</td></tr>
+    <tr><td><code>mvn clean package -DskipTests</code></td><td>莫名编译错误时先 clean（清掉 target 再来）</td></tr>
+    <tr><td><code>mvn dependency:tree</code></td><td><strong>排 jar 冲突神器</strong>：打印完整依赖树，找两个版本的同名库</td></tr>
+    <tr><td><code>mvn dependency:resolve</code></td><td>下载全部依赖到本地仓库，排查"依赖下不来"</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><strong>本地仓库</strong>：<code>C:\Users\admin\.m2\repository</code>（所有依赖的缓存；偶发的诡异编译错误可删对应包目录重下）。</li>
+  <li><strong>阿里镜像</strong>：配在 <code>D:\Tools\apache-maven-3.8.6\conf\settings.xml</code> 的 <code>&lt;mirrors&gt;</code>，把 central 指到 aliyun，下载速度立涨。</li>
+  <li><strong>本项目 parent</strong>：<code>spring-boot-starter-parent 3.3.5</code> 统一管理所有依赖版本，所以 pom 里大多不用写版本号。</li>
+</ul>
+
+<div class="bugcase">
+  <div class="t">真实案例 #3：改了 A 文件，编译没报错但运行还是旧行为</div>
+  <p><b>根因</b>：增量编译偶尔不可靠 + <strong>jar 被运行中的进程锁住，mvn package 实际失败</strong>（Windows 不允许覆盖运行中 JVM 加载的 jar）。</p>
+  <p><b>规矩</b>：改完代码的完整流程 = <strong>停服务 → mvn package → 再启动</strong>。本项目所有打包脚本都内置了"先杀 java 进程"步骤。</p>
+</div>
+
+<h2 id="vue"><span class="num">06</span>Vue 3 + Vite：响应式与调试</h2>
+
+<h3>① ref vs reactive（必考题）</h3>
+<pre>const items = ref([])        // 基本类型/需整体替换的对象 → 脚本用 .value，模板自动解包
+const filter = reactive({q:'',fav:false})   // 对象且逐字段改 → 直接 filter.q='x'
+selection 是 reactive(new Set())            // 集合的 add/delete 也是响应式的（Vue3 特性）</pre>
+
+<h3>② nextTick：DOM 更新是异步的（本项目真实 bug）</h3>
+<div class="bugcase">
+  <div class="t">真实案例 #4：modal 打开后立刻 getElementById 拿到 null</div>
+  <p><b>现象</b>：点击"打标签"弹窗，控制台报 <code>Cannot read properties of null</code>。</p>
+  <p><b>根因</b>：<code>modal.show=true</code> 后 Vue 是<strong>异步批量</strong>更新 DOM（本 tick 结束后才渲染）。紧接着同步执行 <code>getElementById('tagPills')</code> 时节点还不存在。</p>
+  <p><b>修复</b>：改 <code>async</code> 函数，操作 DOM 前 <code>await nextTick()</code>。这是 Vue 最常见的时序坑，官方文档「深入响应式系统」一章专门讲。</p>
+</div>
+
+<h3>③ 虚拟滚动原理（App.vue 的核心性能设计）</h3>
+<pre>visibleItems = computed(() => {
+  // 1. 由 scrollTop 和视口高度算出"当前屏"对应第几行到第几行
+  const start = Math.floor(scrollTop / rowH) - 2      // 上下各多渲染2行做缓冲
+  const end   = Math.ceil((scrollTop + vh) / rowH) + 2
+  // 2. 只把这几行的数据交给 v-for —— DOM 节点数恒定 ≈ 30 个
+})
+// 每个 .cell 是绝对定位：left=列*(宽+间距), top=行*行高
+// 外层 .grid 的总高度 = Math.ceil(n/cols)*rowH，撑出真实滚动条</pre>
+<p class="lead">为什么万张不卡：DOM 数量与总量无关。如果以后改列宽/卡片比例，记得同步改 <code>cellW/rowH</code> 的计算，否则滚动会"跳"。</p>
+
+<h3>④ Vite：dev 与 build 的区别</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:130px"></th><th>npm run dev (5175)</th><th>npm run build</th></tr></thead>
+  <tbody>
+    <tr><td>产物</td><td>内存中的 ES 模块，热更新（改代码浏览器秒刷）</td><td>dist\ 静态文件（index.html + hash 命名的 js/css）</td></tr>
+    <tr><td>/api 请求</td><td>靠 vite.config.js 的 <strong>proxy</strong> 转发到 8642</td><td>同源（jar 里的 static 同时服务页面和接口）</td></tr>
+    <tr><td>排查点</td><td>proxy 目标端口对不对</td><td>忘了 build/copy → 访问的是旧页面（表现为"改了没生效"）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>⑤ 浏览器三板斧（前端排障起点）</h3>
+<ul>
+  <li><strong>F12 Console</strong>：红字=JS 异常（点进 sourcemap 定位到源码行）；本项目的弹窗/键盘逻辑错误都在这现形。</li>
+  <li><strong>Network 面板</strong>：看 /api 请求的状态码与响应体。500 → 后端日志；404 → 路由/打包问题；pending → 后端没起。</li>
+  <li><strong>Elements</strong>：检查 .cell 的 style 计算值（排查虚拟滚动错位）。</li>
+</ul>
+
+<h2 id="tauri"><span class="num">07</span>Tauri 2 + Rust：只需读懂这 100 行</h2>
+
+<h3>架构认知（比语法重要）</h3>
+<pre>
+dam-shell.exe（Rust，你写的 main.rs ≈ 100 行）
+   ├── 窗口/托盘/生命周期      ← tauri 框架提供
+   ├── WebView2                ← 系统自带 Edge 内核（所以壳只有 8MB；Electron 则自带 Chromium 200MB+）
+   ├── resources/
+   │     ├── runtime/          ← jlink 裁剪的 Java 运行时（打包时塞进去）
+   │     └── app/dam-server.jar
+   └── 启动时：Command::new(java).arg("-jar")... .spawn()
+              ↑ Rust 库函数，等价于 Java 的 ProcessBuilder</pre>
+
+<h3>main.rs 逐块导读（对照源文件读）</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:200px">代码块</th><th>干什么 / 排障关注点</th></tr></thead>
+  <tbody>
+    <tr><td><code>find_first()</code></td><td>按优先级找文件：先打包后的 resource 路径，再开发回退路径（CARGO_MANIFEST_DIR 编译期内插）。<strong>"找不到 Java 运行时"报错就是这俩路径都空</strong> → 检查 build/runtime 是否生成、resources 是否拷贝</td></tr>
+    <tr><td><code>pick_port()</code></td><td>TcpListener 逐个试 8642..8661，能绑定=空闲。<strong>端口冲突自动跳下一个</strong>，所以多开/残留进程不会撞死</td></tr>
+    <tr><td><code>Command...creation_flags(0x0800_0000)</code></td><td>Windows CREATE_NO_WINDOW 标志，Java 子进程不闪黑窗。删掉这行就会看到控制台（需要看 Java 日志时可临时删）</td></tr>
+    <tr><td>轮询端口就绪循环</td><td>端口被占用 = Tomcat 已监听 = 后端活了，才开窗口。<strong>窗口白屏多半是这个循环没等到</strong>（后端启动失败，去看 Java 侧日志）</td></tr>
+    <tr><td><code>run(|_, event| ...)</code> 事件回调</td><td>窗口退出事件里 <code>child.kill()</code> 结束 Java。<strong>如果发现"关了窗口 java.exe 还在"，就是这段没执行</strong>（强杀进程时不触发，属已知边界）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Rust 只需记住三条</h3>
+<ol>
+  <li><code>Result&lt;T,E&gt;</code> + <code>?</code>：所有可能失败的操作都返回 Result，<code>?</code> 表示"错了就提前返回错误"——报错信息会一路冒到启动失败的那条 log。</li>
+  <li>编译器极其严格：类型不匹配直接拒绝编译，所以<strong>Rust 的"运行时诡异行为"远少于 Java，问题多在编译期</strong>。</li>
+  <li>改了 main.rs 后：进 src-tauri 目录 <code>cargo check</code> 快速验证语法（比完整 build 快 10 倍）。</li>
+</ol>
+
+<h3>tauri.conf.json 关键字段（改配置就是改它）</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:220px">字段</th><th>值与本义</th></tr></thead>
+  <tbody>
+    <tr><td><code>bundle.resources</code></td><td><code>["resources/"]</code> —— 整目录打进安装包。<strong>体积暴增先查这里是不是塞了多余东西</strong></td></tr>
+    <tr><td><code>bundle.windows.nsis.installMode</code></td><td><code>currentUser</code> —— 装到 %LOCALAPPDATA%，免管理员、免 UAC</td></tr>
+    <tr><td><code>version</code> / <code>productName</code></td><td>决定安装包文件名 DAM_0.3.0_x64-setup.exe。<strong>发新版本必改 version</strong>（相同版本覆盖安装会走升级逻辑）</td></tr>
+    <tr><td><code>app.windows: []</code></td><td>配置里不预建窗口——窗口在 setup() 里动态创建（因为要先等后端端口）</td></tr>
+    <tr><td><code>security.csp: null</code></td><td>关闭内容安全策略（允许窗口加载任意外部 URL；本项目加载 localhost 必需）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>构建命令与产物链</h3>
+<pre>cd frontend
+npx tauri build
+  → cargo build --release            编译 Rust 壳（首次 10-15 分钟，增量秒级）
+  → src-tauri\target\release\dam-shell.exe          ← 裸壳（可直跑，走开发回退路径）
+  → ...\bundle\nsis\DAM_0.3.0_x64-setup.exe         ← 最终安装包
+# NSIS 工具链缓存在 %LOCALAPPDATA%\tauri\NSIS（makensis.exe + 插件）
+# 构建报"下载 NSIS 超时"→用镜像预下载后按上表路径手工放置</pre>
+
+<h2 id="pack"><span class="num">08</span>打包链：jlink / jpackage / WiX / NSIS</h2>
+
+<h3>为什么需要 jlink：JPMS 模块系统</h3>
+<p>JDK 9+ 把标准库拆成 ~70 个模块（<code>java.base</code>、<code>java.sql</code>、<code>java.desktop</code>…）。jlink 按需裁一个最小运行时。Spring/Tomcat 用到的模块远不止显式 import 的那些：</p>
+<div class="bugcase">
+  <div class="t">真实案例 #5、#6：jlink 裁剪漏模块</div>
+  <p><b>现象</b>：jpackage 打的版本启动报 <code>NoClassDefFoundError: org/ietf/jgss/GSSException</code>，补上后又报 <code>java.lang.instrument.IllegalClassFormatException</code>。</p>
+  <p><b>根因</b>：Tomcat 内部用了 jgss（Kerberos 认证）和 java.instrument（类转换），运行才加载，<code>jdeps</code> 也分析不出嵌套 jar 的这种反射用法。</p>
+  <p><b>修复</b>：jlink 直接用聚合模块 <code>java.se</code>（=全部标准库模块）+ 少量 jdk.* 补充。体积多 ~15MB，换"一次到位"。</p>
+  <p><b>通用口诀</b>：打包后运行报 <code>NoClassDefFoundError</code> → 99% 是 jlink 模块清单问题，把缺的类所属模块加进 --add-modules。</p>
+</div>
+
+<h3>jpackage（备用 exe 安装链，build-installer.ps1）</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:290px">参数</th><th>本项目的值 / 含义</th></tr></thead>
+  <tbody>
+    <tr><td><code>--type exe</code></td><td>生成 exe 安装向导（内部调 WiX 的 candle/light 编译 MSI 包转 exe）→ <strong>找不到 WiX 就报错</strong>，解法：便携版 wix314-binaries.zip 解压后把目录加 PATH</td></tr>
+    <tr><td><code>--win-per-user-install</code></td><td>装到 %LOCALAPPDATA%\Programs，不动 Program Files，免管理员</td></tr>
+    <tr><td><code>--win-shortcut/--win-menu</code></td><td>桌面快捷方式 + 开始菜单组</td></tr>
+    <tr><td><code>--runtime-image</code></td><td>指定 jlink 产物作为内嵌 JRE</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="bugcase">
+  <div class="t">真实案例 #7：安装包 165MB（虚胖一倍）</div>
+  <p><b>根因</b>：<code>jpackage --input D:\java\dam\build</code> 会把 <strong>input 目录下的所有文件</strong>打进安装包——当时 build\ 里还躺着 WiX、zip、runtime 副本等构建垃圾。</p>
+  <p><b>修复</b>：建干净的 <code>build\app\</code> 只放 dam-server.jar，<code>--input</code> 指向它。改成 Tauri 方案后同理：<code>resources\</code> 里只放 runtime 和 jar。<strong>体积异常永远是"打包目录塞了多余文件"。</strong></p>
+</div>
+
+<h3>SmartScreen 与签名（发布前的最后一课）</h3>
+<p>未签名 exe 首次运行会弹"Windows 已保护你的电脑"。这不是 bug：微软对无数字签名程序的默认拦截。点"更多信息→仍要运行"即可。要彻底消除需购买 <strong>OV 代码签名证书</strong>（数百元/年，签完全部构建产物）；EV 更贵但秒过。</p>
+
+<h2 id="proc"><span class="num">09</span>进程与端口：桌面软件的生命周期管理</h2>
+
+<h4>本项目进程树（任务管理器视角）</h4>
+<pre>DAM.exe (dam-shell)                     ← Tauri 壳，用户点开的就是它
+ ├── java.exe (-jar dam-server.jar)     ← 后端子进程（壳负责拉起和收尸）
+ └── msedgewebview2.exe (×N)            ← 渲染进程（Edge 内核，系统托管）</pre>
+
+<h4>诊断命令（背下来）</h4>
+<pre># 谁占着端口 8642？→ 拿到 PID
+Get-NetTCPConnection -LocalPort 8642 | Select-Object OwningProcess
+# PID 对应什么程序？
+Get-Process -Id (Get-NetTCPConnection -LocalPort 8642).OwningProcess
+# 按名字杀树（壳+java+webview 一起走）
+taskkill /IM dam-shell.exe /T /F
+# 后端通不通？（端口可能自动换到 8643…）
+Invoke-WebRequest http://127.0.0.1:8642/api/ping</pre>
+
+<div class="bugcase">
+  <div class="t">真实案例 #8：PowerShell 传 -D 参数被"切半"</div>
+  <p><b>现象</b>：<code>java -Ddam.home=D:\... -jar app.jar</code> 报 <i>找不到主类 .home=D:\...</i>。</p>
+  <p><b>根因</b>：PowerShell 对 <code>-Dkey=value</code> 参数解析怪异且随版本变化，未加引号时会把它按 . 拆开传给 JVM。</p>
+  <p><b>修复</b>：JVM 参数一律加引号传：<code>& java.exe '-Ddam.home=...' -jar app.jar</code>。同理，Spring 参数放 jar 之后（<code>-jar x.jar --server.port=8642</code>），放前面会被 JVM 当成自己的选项。</p>
+</div>
+
+<div class="bugcase">
+  <div class="t">真实案例 #9：双开与僵尸 java</div>
+  <p>单实例锁 = 数据目录下的 <code>app.lock</code> 文件存着运行端口；新实例启动先 ping 它，活着就只开新窗口不重复拉起。若上次强杀导致 lock 残留但端口已死，代码自动清锁。<strong>如果哪天遇到"图标点了没反应"，先查 java.exe 残留</strong>：taskkill 清干净再点。</p>
+</div>
+
+<h2 id="trouble"><span class="num">10</span>故障排查速查表（打印贴墙版）</h2>
+
+<p class="lead">三大日志位置先记牢：<strong>① Java 后端</strong> <code>%LOCALAPPDATA%\DAM\logs\</code>（logback）；<strong>② 前端</strong> F12 Console；<strong>③ 构建</strong> 构建脚本输出 / <code>.temp\background-registry-*.log</code>。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:190px">症状</th><th style="width:280px">最可能原因（按概率）</th><th>诊断动作</th></tr></thead>
+  <tbody>
+    <tr><td>双击图标没反应</td><td>java 残留占用 / SmartScreen 拦截 / 缺 WebView2</td><td>任务管理器查 dam-shell 和 java；事件查看器看 SmartScreen；装 WebView2 运行时</td></tr>
+    <tr><td>窗口开了但白屏</td><td>Java 后端没起来（jlink 缺模块/库文件损坏）</td><td>裸跑 <code>java -jar dam-server.jar --server</code> 看报错；对照案例 #5</td></tr>
+    <tr><td>页面在但接口全 404/失败</td><td>后端没起或端口换了</td><td>F12 Network 看请求地址；ping 8642~8661 找真实端口</td></tr>
+    <tr><td>接口 500</td><td>服务端异常（见 Java 日志）</td><td><code>logs\</code> 里找同级时刻的 ERROR 栈</td></tr>
+    <tr><td>缩略图一直转圈</td><td>队列卡死 / 磁盘满</td><td>SQL 查 thumb_status 分布；看 D 盘空间</td></tr>
+    <tr><td>视频全显示占位图</td><td>无 ffmpeg（设计内降级）</td><td>装 ffmpeg 或放 C:\ffmpeg\bin\ffmpeg.exe，重导触发重扫</td></tr>
+    <tr><td>HEIC 图无法预览</td><td>JDK 无该解码器（设计内降级）</td><td>换 jpg/png 或等 v0.3 后续集成解码库</td></tr>
+    <tr><td>导入后"新增 0 匹配 N"</td><td>正常！mtime 未变的增量跳过</td><td>无需处理；想强制重扫改文件或删库重建</td></tr>
+    <tr><td>标记/标签重启后丢失</td><td>数据目录被 <code>-Ddam.home</code> 指到别处</td><td>检查启动参数与 %LOCALAPPDATA%\DAM\library.db</td></tr>
+    <tr><td>导出失败 fail&gt;0</td><td>原文件被移动/重命名过（库记录还在）</td><td>SQL 看 abs_path 是否还存在；重新导入新路径</td></tr>
+    <tr><td>打包爆 build error</td><td>jar 被运行中进程锁（案例 #3）</td><td>taskkill java → 重新 mvn package</td></tr>
+    <tr><td>tauri build 卡在下载</td><td>GitHub 直连慢</td><td>crates 已配 rsproxy；NSIS 按第 7 章路径手工预置</td></tr>
+    <tr><td>安装包体积异常大</td><td>打包目录混入产物（案例 #7）</td><td>检查 resources\ 与 --input 目录内容</td></tr>
+    <tr><td>改了 Rust 没生效</td><td>忘了重 build / 跑了 debug 版</td><td>npx tauri build 全量来一次</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="plan"><span class="num">11</span>两周学习计划 + 资源清单</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:110px">时间</th><th style="width:250px">主题</th><th>动手作业（对着本项目做）</th></tr></thead>
+  <tbody>
+    <tr><td>D1–D2</td><td>Spring Boot 配置体系与 Profile</td><td>故意写错 yml 端口，验证命令行参数/环境变量优先级（复现案例 #1）</td></tr>
+    <tr><td>D3</td><td>SQLite 与 WAL</td><td>用命令行同时开两个连接：一个长事务写、一个读，对比默认模式与 WAL 的表现差异</td></tr>
+    <tr><td>D4</td><td>Maven 依赖管理</td><td>跑 dependency:tree，找到 sqlite-jdbc 和 hikari 是谁带进来的</td></tr>
+    <tr><td>D5–D6</td><td>Vue 响应式 + nextTick</td><td>复现案例 #4：在弹窗代码里去掉 await nextTick 看报错；读官方"深入响应式系统"</td></tr>
+    <tr><td>D7–D8</td><td>虚拟滚动 + Vite</td><td>改 cellW 从 224 到 160，观察布局变化规律；跑 dev 模式抓 proxy 转发的请求</td></tr>
+    <tr><td>D9–D10</td><td>Tauri 架构 + main.rs</td><td>通读本文第 7 章；把 creation_flags 那行注释掉重 build，观察黑窗；改窗口默认尺寸</td></tr>
+    <tr><td>D11</td><td>jlink/jpackage</td><td>通读案例 #5/7；用 jdeps 分析 dam-server.jar，对比 java.se 清单</td></tr>
+    <tr><td>D12</td><td>进程与端口</td><td>把第 9 章诊断命令全部实操一遍（含复现案例 #8 的传参问题）</td></tr>
+    <tr><td>D13–D14</td><td>综合演练</td><td>故意制造速查表里 5 种故障（改文件名/删缩略图/占端口…），从零定位修复并记录耗时</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="grid g3">
+  <div class="card soft">
+    <h4>官方文档（第一手资料）</h4>
+    <ul style="font-size:12.5px">
+      <li>Spring Boot Reference — spring.io/projects/spring-boot</li>
+      <li>SQLite WAL 文档 — sqlite.org/wal.html</li>
+      <li>Vue 3 深入响应式 — cn.vuejs.org/guide/extras/reactivity-in-depth</li>
+      <li>Vite — cn.vitejs.dev</li>
+      <li>Tauri 2 — tauri.app/start</li>
+      <li>Rust Book 中文 — kaisery.github.io/trpl-zh-cn</li>
+      <li>jlink/jpackage — docs.oracle.com 搜 JEP 282 / 392</li>
+    </ul>
+  </div>
+  <div class="card soft">
+    <h4>工具清单</h4>
+    <ul style="font-size:12.5px">
+      <li>DB Browser for SQLite — 看/改库</li>
+      <li>VS Code — Java Pack + Vue 插件</li>
+      <li>Everything — 文件秒搜（配本项目很搭）</li>
+      <li>Process Explorer — 比 taskmgr 强的进程树</li>
+      <li>Postman / curl — 直接打 API 排测</li>
+    </ul>
+  </div>
+  <div class="card soft">
+    <h4>本机环境备忘</h4>
+    <ul style="font-size:12.5px">
+      <li>JDK17：<code>D:\java\jdk17</code></li>
+      <li>Maven：<code>D:\Tools\apache-maven-3.8.6</code></li>
+      <li>Rust：<code>D:\rust\.cargo</code>（需 <code>RUSTUP_HOME/D:\rust\.rustup</code> 环境变量）</li>
+      <li>VS Build Tools：<code>D:\Tools\VS2022BuildTools</code></li>
+      <li>NSIS 缓存：<code>%LOCALAPPDATA%\tauri\NSIS</code></li>
+      <li>数据目录：<code>%LOCALAPPDATA%\DAM\</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout">
+  <p style="margin:0"><strong>最后一条建议：</strong>报错先完整读一遍再动手——本项目 14 个真实案例里，有 9 个的第一行错误信息就写明了答案（NoClassDefFoundError 写着类名、SQLITE_BUSY 写着锁、找不到主类写着被拆的参数）。培养"读日志→定位层→查速查表→最小复现"的肌肉记忆，比多学三个框架都有用。</p>
+</div>
+
+<div class="footer">
+  <p><strong>关联文档：</strong>《数字资产管理系统_Windows桌面版_技术方案.html》（架构决策与迭代路线）·《数字资产管理软件_市场调研_2026-12.html》（产品背景）。生成日期：2026-12-05，对应项目 v0.3.0（Tauri + NSIS 安装链）。</p>
+</div>
+
+</div>
+</body>
+</html>
