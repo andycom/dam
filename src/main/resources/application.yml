@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: dam-server
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  web:
+    resources:
+      static-locations: classpath:/static/
+  servlet:
+    multipart:
+      max-file-size: 1KB   # 不接收上传，只做本地索引
+
+server:
+  port: 8642
+  address: 127.0.0.1
+
+dam:
+  data-dir: ${dam.home:}
