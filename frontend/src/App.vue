@@ -56,6 +56,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
             已拒绝 <span class="cnt">{{ stats.rej || 0 }}</span>
           </div>
+          <div class="chip rating-chip" :class="{ on: filter.rating === n }" @click="toggleRating(n)" v-for="n in 5" :key="n">
+            <span class="stars-mini">{{ '★'.repeat(n) }}</span> {{ n }}星 <span class="cnt">{{ ratingCount(n) }}</span>
+          </div>
         </div>
 
         <h5>标签</h5>
@@ -125,6 +128,13 @@
                   <span v-if="a.type === 'vid'" class="bdg dur">视频</span>
                 </div>
                 <span v-if="a.tags && a.tags.length" class="tagdots"><i v-for="t in a.tags.slice(0,4)" :key="t.id"></i></span>
+                <div class="stars" :class="{ show: a.rating > 0 }" @click.stop>
+                  <svg v-for="n in 5" :key="n" class="star" :class="{ on: a.rating >= n }"
+                       :fill="a.rating >= n ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5"
+                       viewBox="0 0 24 24" @click="setRating(a, n)">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </div>
                 <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg></span>
               </div>
               <div class="meta">
@@ -163,6 +173,7 @@
       <button @click="batchOp('rej')">✕ 拒绝</button>
       <button @click="batchOp('clear')">清除标记</button>
       <span class="vsep"></span>
+      <button @click="openRatingModal">★ 评分</button>
       <button @click="openTagModal">打标签…</button>
       <button class="primary" @click="openExport('sel')">导出所选</button>
       <button class="ghost" @click="selection.clear()">✕</button>
@@ -184,6 +195,9 @@
         <span class="lmeta">{{ lb.asset ? fmtDate(lb.asset.taken_at) + ' · ' + (lb.asset.date_src || '') + ' · ' + fmtSize(lb.asset.size) : '' }}</span>
         <span class="lmtags"><i v-for="t in (lb.asset ? lb.asset.tags : [])" :key="t.id">{{ t.name }}</i></span>
         <span style="flex:1"></span>
+        <div class="lb-stars">
+          <button v-for="n in 5" :key="n" class="star-btn" :class="{ on: lb.asset && lb.asset.rating >= n }" @click="lbSetRating(n)" :title="n + ' 星'">★</button>
+        </div>
         <button @click="lbFav">♥ 收藏</button>
         <button @click="lbPick">✓ 选片</button>
         <button @click="lbRej">✕ 拒绝</button>
@@ -199,7 +213,7 @@
         <button class="lbnav" @click="lbShift(1)">›</button>
       </div>
       <div class="lbinfo">
-        <span><kbd>←</kbd><kbd>→</kbd> 切换</span><span><kbd>F</kbd> 收藏</span><span><kbd>P</kbd> 选片</span><span><kbd>X</kbd> 拒绝</span><span><kbd>Esc</kbd> 关闭</span>
+        <span><kbd>←</kbd><kbd>→</kbd> 切换</span><span><kbd>F</kbd> 收藏</span><span><kbd>P</kbd> 选片</span><span><kbd>X</kbd> 拒绝</span><span><kbd>1-5</kbd> 评分</span><span><kbd>Esc</kbd> 关闭</span>
         <span style="margin-left:auto">{{ lb.idx + 1 }} / {{ items.length }}</span>
       </div>
     </div>
@@ -218,7 +232,7 @@ const fmtDate = ts => { const d = new Date(ts || 0); return `${d.getFullYear()}-
 const fmtSize = b => !b ? '' : b > 1048576 ? (b/1048576).toFixed(1)+' MB' : (b/1024).toFixed(0)+' KB'
 
 /* ---------- 状态 ---------- */
-const filter = reactive({ q: '', type: '', status: '', fav: false, from: null, to: null, tagId: null })
+const filter = reactive({ q: '', type: '', status: '', fav: false, rating: null, from: null, to: null, tagId: null })
 const sort = reactive({ by: 'date', dir: 'desc' })
 const items = ref([])
 
@@ -290,7 +304,7 @@ function maybeLoadMore() {
 /* ---------- 数据加载 ---------- */
 function filterParams(extra = {}) {
   return { q: filter.q || undefined, type: filter.type || undefined, status: filter.status || undefined,
-           fav: filter.fav ? 1 : undefined, from: filter.from || undefined, to: filter.to || undefined,
+           fav: filter.fav ? 1 : undefined, rating: filter.rating || undefined, from: filter.from || undefined, to: filter.to || undefined,
            tagId: filter.tagId || undefined, sortBy: sort.by, sortDir: sort.dir,
            offset: offset.value, limit: PAGE, ...extra }
 }
@@ -359,6 +373,9 @@ async function patchAsset(a, body) {
     refreshMeta()
   } catch (e) { toast('操作失败: ' + e.message, 'bad') }
 }
+async function setRating(a, n) {
+  await patchAsset(a, { rating: a.rating === n ? 0 : n })
+}
 async function batchOp(op) {
   const ids = [...selection]
   if (!ids.length) return
@@ -374,6 +391,50 @@ function onSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(() => 
 function setType(v) { filter.type = v; reload() }
 function setStatus(v) { filter.status = v; reload() }
 function toggleStatus(v) { filter.status = filter.status === v ? '' : v; reload() }
+function toggleRating(n) { filter.rating = filter.rating === n ? null : n; reload() }
+const ratingCount = n => stats.value['rating' + n] || 0
+
+function openRatingModal() {
+  const ids = [...selection]
+  if (!ids.length) return
+  openModal('批量评分', `
+    <div class="rating-row" id="ratingRow"></div>
+    <div class="hint">为 ${ids.length} 个所选素材设置星级评分，点击星星选择分数；✕ 清除评分。</div>`, [
+    { label: '取消', onClick: closeModal },
+  ])
+  nextTick(() => {
+    const row = document.getElementById('ratingRow')
+    if (!row) return
+    row.innerHTML = ''
+    for (let n = 1; n <= 5; n++) {
+      const b = document.createElement('button')
+      b.className = 'star-btn big'
+      b.textContent = '★'
+      b.onclick = async () => {
+        try {
+          await api.batch(ids, 'rating', n)
+          await refreshItems(); refreshMeta()
+          toast('评分完成（' + ids.length + ' 项）', 'good')
+          closeModal()
+        } catch (e) { toast('评分失败: ' + e.message, 'bad') }
+      }
+      row.appendChild(b)
+    }
+    const clr = document.createElement('button')
+    clr.className = 'star-btn big clear'
+    clr.textContent = '✕'
+    clr.title = '清除评分'
+    clr.onclick = async () => {
+      try {
+        await api.batch(ids, 'rating', 0)
+        await refreshItems(); refreshMeta()
+        toast('评分已清除', 'good')
+        closeModal()
+      } catch (e) { toast('评分失败: ' + e.message, 'bad') }
+    }
+    row.appendChild(clr)
+  })
+}
 function toggle(k) { if (k === 'fav') filter.fav = !filter.fav; reload() }
 function setRange(node) {
   if (!node) { filter.from = null; filter.to = null } else { filter.from = node.from; filter.to = node.to }
@@ -391,7 +452,7 @@ const sortLabel = computed(() => ({ date: '时间', name: '文件名', size: '�
 const statsText = computed(() => `共 ${total.value} 项（图片 ${stats.value.img || 0} · 视频 ${stats.value.vid || 0}）· 已选片 ${stats.value.pick || 0}`)
 const footerRight = computed(() => {
   if (stats.value.thumbPending > 0) return `缩略图生成中… 剩余 ${stats.value.thumbPending}`
-  return `单击选中/再点取消 · Shift 连选 · 双击预览 · 快捷键 F/P/X 打标`
+  return `单击选中/再点取消 · Shift 连选 · 双击预览 · 快捷键 F/P/X 打标 · 1-5 评分`
 })
 
 /* ---------- 标签管理 ---------- */
@@ -516,7 +577,7 @@ async function doExport(scopeMode) {
   const prefix = (document.getElementById('expPrefix') || {}).value || ''
   const body = scopeMode === 'sel' ? { ids: [...selection], prefix }
              : scopeMode === 'picks' ? { pickAll: true, prefix }
-             : { filter: { q: filter.q, type: filter.type, status: filter.status, fav: filter.fav, from: filter.from, to: filter.to, tagId: filter.tagId }, prefix }
+              : { filter: { q: filter.q, type: filter.type, status: filter.status, fav: filter.fav, rating: filter.rating, from: filter.from, to: filter.to, tagId: filter.tagId }, prefix }
   closeModal()
   busy.value = true
   try {
@@ -557,6 +618,7 @@ function lbShift(d) {
 const lbFav = () => lb.asset && patchAsset(lb.asset, { fav: lb.asset.fav ? 0 : 1 })
 const lbPick = () => lb.asset && patchAsset(lb.asset, { pick: lb.asset.pick === 1 ? 0 : 1 })
 const lbRej = () => lb.asset && patchAsset(lb.asset, { pick: lb.asset.pick === -1 ? 0 : -1 })
+const lbSetRating = n => lb.asset && patchAsset(lb.asset, { rating: lb.asset.rating === n ? 0 : n })
 function lbDownload() {
   if (!lb.asset) return
   const a = document.createElement('a')
@@ -579,8 +641,9 @@ function showHelp() {
     <b>流程</b><br>1.「导入文件夹」→ 系统目录选择框 → 自动索引（名称/类型/大小/EXIF 时间）<br>
     2. 左侧时间分段浏览；顶部按文件名搜索<br>
     3. 单击选中、再点取消；<kbd>Shift</kbd> 连选；工具栏「小/中/大」切换缩略图尺寸；双击预览（视频可直接播放）<br>
-    4. 批量栏：收藏 / 选片 / 拒绝 / 打标签 / 导出<br>
+    4. 批量栏：收藏 / 选片 / 拒绝 / 评分 / 打标签 / 导出<br>
     5.「选片到新目录」：所有 ✓ 旗标一键复制到新文件夹<br><br>
+    <b>星级评分</b><br>悬停缩略图点星星打分（1-5 星，再点同星取消）；大图预览按 <kbd>1</kbd>-<kbd>5</kbd> 打分；左侧按星级筛选。<br><br>
     <b>快捷键</b><br><kbd>A</kbd> 全选 <kbd>F</kbd> 收藏 <kbd>P</kbd> 选片 <kbd>X</kbd> 拒绝 <kbd>U</kbd> 清除 <kbd>Esc</kbd> 取消<br><br>
     <b>数据与隐私</b><br>· 标记/标签/索引全部存于本机 SQLite，重启不丢；<br>· 关闭窗口后程序驻留系统托盘，托盘菜单一键退出；<br>· 无任何网络上传行为（AI 打标等功能后续版本可选）。`, [
     { label: '知道啦', primary: true, onClick: closeModal },
@@ -606,6 +669,7 @@ function onKey(e) {
     else if (k === 'f') lbFav()
     else if (k === 'p') lbPick()
     else if (k === 'x') lbRej()
+    else if (k >= '1' && k <= '5') lbSetRating(+k)
     e.preventDefault(); return
   }
   if (k === 'escape') { selection.clear(); return }

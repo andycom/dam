@@ -34,3 +34,4 @@ CREATE INDEX IF NOT EXISTS idx_assets_taken  ON assets(taken_at);
 CREATE INDEX IF NOT EXISTS idx_assets_pick   ON assets(pick);
 CREATE INDEX IF NOT EXISTS idx_assets_fav    ON assets(fav);
 CREATE INDEX IF NOT EXISTS idx_assets_type   ON assets(type);
+CREATE INDEX IF NOT EXISTS idx_assets_rating ON assets(rating);

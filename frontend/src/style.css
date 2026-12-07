@@ -157,3 +157,20 @@ footer .dot.busy{background:var(--warn)}
 .toast.bad{border-left-color:var(--bad)}
 .toast.good{border-left-color:var(--good)}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}}
+
+/* 星级评分 */
+.stars{position:absolute;bottom:6px;right:6px;display:flex;gap:1px;opacity:0;transition:opacity .15s;z-index:2}
+.cell:hover .stars{opacity:1}
+.stars.show{opacity:1}
+.star{width:13px;height:13px;color:#c8d4e3;cursor:pointer;transition:color .1s;padding:0;flex:none}
+.star.on{color:#f5a623}
+.star:hover{color:#f5a623}
+.rating-chip .stars-mini{color:#f5a623;letter-spacing:-1px;font-size:12px;line-height:1}
+.lb-stars{display:flex;gap:2px}
+.star-btn{background:none;border:none;padding:2px 3px;font-size:16px;color:#5a6b80;cursor:pointer;line-height:1;border-radius:4px;transition:color .1s,transform .1s}
+.star-btn:hover{color:#f5a623}
+.star-btn.on{color:#f5a623}
+.star-btn.big{font-size:28px;padding:4px 8px}
+.star-btn.big:hover{transform:scale(1.15)}
+.star-btn.clear{color:#b9c5d4}
+.rating-row{display:flex;gap:8px;justify-content:center;align-items:center;padding:16px 0}

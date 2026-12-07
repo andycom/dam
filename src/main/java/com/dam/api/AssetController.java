@@ -23,6 +23,7 @@ public class AssetController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "false") boolean fav,
+            @RequestParam(required = false) Integer rating,
             @RequestParam(required = false) Long from,
             @RequestParam(required = false) Long to,
             @RequestParam(required = false) Long tagId,
@@ -33,6 +34,7 @@ public class AssetController {
 
         Store.Filter f = new Store.Filter();
         f.q = q; f.type = type; f.status = status; f.fav = fav;
+        f.rating = rating;
         f.from = from; f.to = to; f.tagId = tagId;
         if (limit > 1000) limit = 1000;
         return store.queryAssets(f, sortBy, sortDir, offset, limit);
@@ -54,12 +56,13 @@ public class AssetController {
         return ResponseEntity.ok().build();
     }
 
-    /** 批量标记：op = fav/unfav/pick/rej/clear */
+    /** 批量标记：op = fav/unfav/pick/rej/clear/rating */
     @PostMapping("/batch")
     public Map<String,Object> batch(@RequestBody Map<String,Object> body) {
         List<Long> ids = longList(body.get("ids"));
         String op = String.valueOf(body.get("op"));
-        int n = store.batch(ids, op);
+        Integer rating = intOrNull(body.get("rating"));
+        int n = store.batch(ids, op, rating);
         return Map.of("updated", n);
     }
 

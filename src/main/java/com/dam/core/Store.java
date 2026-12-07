@@ -20,6 +20,7 @@ public class Store {
         public String type;       // img/vid/null
         public String status;     // pick/rej/un/null
         public boolean fav;
+        public Integer rating;     // 1-5 星筛选
         public Long from;         // ms epoch
         public Long to;
         public Long tagId;
@@ -38,6 +39,7 @@ public class Store {
             else if ("rej".equals(status)) sb.append(" AND pick=-1");
             else if ("un".equals(status)) sb.append(" AND (pick=0 AND fav=0)");
             if (fav) sb.append(" AND fav=1");
+            if (rating != null) { sb.append(" AND rating=?"); args.add(rating); }
             if (from != null) { sb.append(" AND taken_at>=?"); args.add(from); }
             if (to != null)   { sb.append(" AND taken_at<?");  args.add(to); }
             if (tagId != null) {
@@ -115,8 +117,8 @@ public class Store {
         jdbc.update("UPDATE assets SET fav=?, pick=?, rating=? WHERE id=?", nfav, npick, nrating, id);
     }
 
-    /** 批量：op = fav/unfav/pick/rej/clear */
-    public int batch(List<Long> ids, String op) {
+    /** 批量：op = fav/unfav/pick/rej/clear/rating */
+    public int batch(List<Long> ids, String op, Integer rating) {
         if (ids == null || ids.isEmpty()) return 0;
         String sql = switch (op) {
             case "fav"   -> "UPDATE assets SET fav=1 WHERE id IN (%s)";
@@ -124,9 +126,14 @@ public class Store {
             case "pick"  -> "UPDATE assets SET pick=1 WHERE id IN (%s)";
             case "rej"   -> "UPDATE assets SET pick=-1 WHERE id IN (%s)";
             case "clear" -> "UPDATE assets SET pick=0, fav=0 WHERE id IN (%s)";
+            case "rating" -> "UPDATE assets SET rating=? WHERE id IN (%s)";
             default -> null;
         };
         if (sql == null) return 0;
+        if ("rating".equals(op)) {
+            if (rating == null || rating < 0 || rating > 5) return 0;
+            return jdbc.update(String.format(sql, joinIds(ids)), rating);
+        }
         return jdbc.update(String.format(sql, joinIds(ids)));
     }
 
@@ -235,6 +242,7 @@ public class Store {
         s.put("rej",    count("pick=-1"));
         s.put("thumbDone", count("thumb_status='done'"));
         s.put("thumbPending", count("thumb_status='pending'"));
+        for (int i = 1; i <= 5; i++) s.put("rating" + i, count("rating=" + i));
         return s;
     }
 

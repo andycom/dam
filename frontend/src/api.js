@@ -27,7 +27,7 @@ export const api = {
       Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))),
   asset: (id) => req('/assets/' + id),
   patchAsset: (id, body) => req('/assets/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
-  batch: (ids, op) => req('/assets/batch', { method: 'POST', body: JSON.stringify({ ids, op }) }),
+  batch: (ids, op, rating) => req('/assets/batch', { method: 'POST', body: JSON.stringify({ ids, op, rating }) }),
   setTags: (ids, tagId, add) => req('/assets/tags', { method: 'POST', body: JSON.stringify({ ids, tagId, add }) }),
   tagMap: async (ids) => {
     const out = {}
